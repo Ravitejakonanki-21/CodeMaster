@@ -1,0 +1,14 @@
+{% for cq in coding_qs %}
+<div class="coding-q-card">
+  <div class="cq-header">
+    <span class="cq-title">{{ cq.title }}</span>
+    <span class="diff-badge {{ cq.difficulty }}">{{ cq.get_difficulty_display }}</span>
+  </div>
+  <p class="cq-desc">{{ cq.description|truncatechars:150 }}</p>
+  <a href="{% url 'coding_practice' cq.id %}" class="btn-open-editor">
+    <i class="bi bi-terminal-fill"></i> Open Code Editor
+  </a>
+</div>
+{% empty %}
+<div class="empty-content"><p>No coding questions yet.</p></div>
+{% endfor %}

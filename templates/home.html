@@ -1,0 +1,181 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}CodeMaster Academy — Learn Programming Step by Step{% endblock %}
+{% block meta_description %}Master Python, DSA, SQL & Django with structured learning paths, MCQs, coding challenges and progress tracking. Free. Structured. Powerful.{% endblock %}
+
+{% block content %}
+
+<!-- ========== HERO ========== -->
+<section class="hero-section">
+  <div class="hero-particles" id="heroParticles"></div>
+  <div class="container">
+    <div class="hero-inner">
+      <div class="hero-badge"><i class="bi bi-lightning-fill"></i> Structured Learning Platform</div>
+      <h1 class="hero-title">
+        Master Coding,<br>
+        <span class="gradient-text">Step by Step</span>
+      </h1>
+      <p class="hero-subtitle">
+        From complete beginner to job-ready developer. Structured paths covering Python, DSA, SQL &amp; Django with hundreds of MCQs, coding challenges and real progress tracking.
+      </p>
+      <div class="hero-cta">
+        <a href="{% url 'signup' %}" class="btn-hero-primary">
+          <i class="bi bi-rocket-takeoff-fill"></i> Start Your Journey — Free
+        </a>
+        <a href="#tracks" class="btn-hero-outline">
+          <i class="bi bi-play-circle-fill"></i> Explore Tracks
+        </a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-chip"><span class="stat-num">4+</span><span>Learning Tracks</span></div>
+        <div class="stat-chip"><span class="stat-num">100+</span><span>Topics</span></div>
+        <div class="stat-chip"><span class="stat-num">500+</span><span>MCQs & Problems</span></div>
+        <div class="stat-chip"><span class="stat-num">Free</span><span>Forever</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-scroll-indicator">
+    <div class="scroll-dot"></div>
+  </div>
+</section>
+
+<!-- ========== FEATURES ========== -->
+<section class="features-section" id="features">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-badge">Why CodeMaster?</div>
+      <h2 class="section-title">Everything You Need to Learn Effectively</h2>
+      <p class="section-sub">A complete ecosystem — not just videos, not just exercises. A full structured learning path.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon" style="--icon-color:#64FFDA;">
+          <i class="bi bi-map-fill"></i>
+        </div>
+        <h3>Structured Learning</h3>
+        <p>Basic → Intermediate → Advanced progression. Each level unlocks only after you master the previous one.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="--icon-color:#FF6B35;">
+          <i class="bi bi-patch-question-fill"></i>
+        </div>
+        <h3>Smart MCQ Practice</h3>
+        <p>Hundreds of MCQs with difficulty levels, instant feedback, detailed explanations, and accuracy tracking.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="--icon-color:#BD34FE;">
+          <i class="bi bi-terminal-fill"></i>
+        </div>
+        <h3>Coding Challenges</h3>
+        <p>Real problems with a built-in code editor, test cases, hints, and automated result checking.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="--icon-color:#FFD60A;">
+          <i class="bi bi-bar-chart-line-fill"></i>
+        </div>
+        <h3>Progress Analytics</h3>
+        <p>Visual dashboards showing your topic completion, accuracy per subject, streak calendar, and weak areas.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="--icon-color:#00F5D4;">
+          <i class="bi bi-trophy-fill"></i>
+        </div>
+        <h3>Gamification</h3>
+        <p>XP points, badges, daily streaks, and a leaderboard to keep you motivated every single day.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="--icon-color:#F72585;">
+          <i class="bi bi-clock-history"></i>
+        </div>
+        <h3>Topic & Mock Tests</h3>
+        <p>Timed tests per topic or full mock exams. See your score, mistakes and correct answers instantly.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== LEARNING TRACKS ========== -->
+<section class="tracks-section" id="tracks">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-badge">Learning Tracks</div>
+      <h2 class="section-title">Choose Your Path</h2>
+      <p class="section-sub">Comprehensive, structured tracks designed to take you from zero to job-ready.</p>
+    </div>
+    <div class="tracks-grid">
+      {% for subj in subjects %}
+      <div class="track-card" style="--track-color:{{ subj.color }};">
+        <div class="track-icon">
+          {% if subj.icon == 'python' %}<i class="bi bi-filetype-py"></i>
+          {% elif subj.icon == 'dsa' %}<i class="bi bi-diagram-3-fill"></i>
+          {% elif subj.icon == 'sql' %}<i class="bi bi-database-fill"></i>
+          {% elif subj.icon == 'django' %}<i class="bi bi-bezier2"></i>
+          {% else %}<i class="bi bi-code-square"></i>{% endif %}
+        </div>
+        <h3>{{ subj.name }}</h3>
+        <p>{{ subj.description }}</p>
+        <div class="track-meta">
+          <span><i class="bi bi-collection-fill"></i> {{ subj.get_topic_count }} Topics</span>
+        </div>
+        <a href="{% url 'topic_list' subj.slug %}" class="track-cta">
+          Start Learning <i class="bi bi-arrow-right"></i>
+        </a>
+      </div>
+      {% empty %}
+      <p class="text-muted">No tracks available yet. Check back soon!</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ========== HOW IT WORKS ========== -->
+<section class="how-section">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-badge">How It Works</div>
+      <h2 class="section-title">Your Learning Journey</h2>
+    </div>
+    <div class="steps-row">
+      <div class="step-item">
+        <div class="step-num">01</div>
+        <h4>Pick a Track</h4>
+        <p>Choose Python, DSA, SQL or Django. We recommend starting with Python if you're new.</p>
+      </div>
+      <div class="step-arrow"><i class="bi bi-arrow-right"></i></div>
+      <div class="step-item">
+        <div class="step-num">02</div>
+        <h4>Study Theory</h4>
+        <p>Read structured notes with syntax examples and key takeaways for each topic.</p>
+      </div>
+      <div class="step-arrow"><i class="bi bi-arrow-right"></i></div>
+      <div class="step-item">
+        <div class="step-num">03</div>
+        <h4>Practice Questions</h4>
+        <p>Solve MCQs and coding problems from Basic to Advanced — unlock levels as you go.</p>
+      </div>
+      <div class="step-arrow"><i class="bi bi-arrow-right"></i></div>
+      <div class="step-item">
+        <div class="step-num">04</div>
+        <h4>Test Yourself</h4>
+        <p>Take topic tests and mock exams. Track your score, accuracy and progress over time.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== CTA BANNER ========== -->
+<section class="cta-section">
+  <div class="container">
+    <div class="cta-card">
+      <div class="cta-glow"></div>
+      <h2>Ready to become a programming master?</h2>
+      <p>Join thousands of learners already on their coding journey. Free, structured, and effective.</p>
+      <a href="{% url 'signup' %}" class="btn-hero-primary">
+        <i class="bi bi-person-plus-fill"></i> Create Free Account
+      </a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

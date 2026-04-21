@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block title %}Analytics — CodeMaster Academy{% endblock %}
+{% block breadcrumb %}<span>Progress Analytics</span>{% endblock %}
+
+{% block extra_css %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="analytics-page">
+  <div class="page-header">
+    <h1><i class="bi bi-bar-chart-fill"></i> Progress Analytics</h1>
+    <p>Your detailed learning statistics across all subjects.</p>
+  </div>
+
+  <!-- MCQ Accuracy by Difficulty -->
+  <div class="analytics-cards">
+    {% for diff, stats in mcq_by_difficulty.items %}
+    <div class="analytics-stat-card">
+      <div class="asc-label"><span class="diff-badge {{ diff }}">{{ diff|title }}</span> MCQs</div>
+      <div class="asc-big">{{ stats.accuracy }}%</div>
+      <div class="asc-sub">{{ stats.correct }}/{{ stats.total }} correct</div>
+      <div class="asc-bar"><div style="width:{{ stats.accuracy }}%;"></div></div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Per Subject -->
+  {% for data in analytics_data %}
+  <div class="subject-analytics-block" style="--c:{{ data.subject.color }};">
+    <div class="sab-header">
+      <h4>{{ data.subject.name }}</h4>
+      <span class="sab-pct">{{ data.percent }}%</span>
+    </div>
+    <div class="sab-bar"><div style="width:{{ data.percent }}%; background:{{ data.subject.color }};"></div></div>
+    <div class="sab-meta">{{ data.completed }}/{{ data.total }} topics</div>
+
+    <div class="sab-topics-table">
+      <table>
+        <thead>
+          <tr><th>Topic</th><th>Status</th><th>MCQ Accuracy</th><th>MCQs Solved</th></tr>
+        </thead>
+        <tbody>
+          {% for td in data.topic_details %}
+          <tr class="{% if td.is_completed %}row-done{% endif %}">
+            <td>{{ td.topic.name }}</td>
+            <td>
+              {% if td.is_completed %}
+              <span class="completed-pill sm">✓ Done</span>
+              {% else %}
+              <span class="in-progress-pill">In Progress</span>
+              {% endif %}
+            </td>
+            <td>
+              <div class="mini-acc-bar">
+                <div style="width:{{ td.mcq_accuracy }}%;"></div>
+              </div>
+              {{ td.mcq_accuracy }}%
+            </td>
+            <td>{{ td.mcq_solved }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

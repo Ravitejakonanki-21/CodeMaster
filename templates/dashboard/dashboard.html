@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard — CodeMaster Academy{% endblock %}
+{% block breadcrumb %}<span>Dashboard</span>{% endblock %}
+
+{% block content %}
+<div class="dashboard-page">
+
+  <!-- Welcome Row -->
+  <div class="welcome-row">
+    <div class="welcome-text">
+      <h1>Welcome back, <span class="gradient-text">{{ user.get_full_name|default:user.username }}</span> 👋</h1>
+      <p>{{ profile.get_rank }} · <i class="bi bi-lightning-fill text-warning"></i> {{ profile.xp_points }} XP · <i class="bi bi-fire text-danger"></i> {{ profile.streak_days }}-day streak</p>
+    </div>
+    <div class="welcome-actions">
+      {% if next_topic %}
+      <a href="{% url 'topic_detail' next_topic.subject.slug next_topic.slug %}" class="btn-resume">
+        <i class="bi bi-play-fill"></i> Resume: {{ next_topic.name }}
+      </a>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon" style="--c:#64FFDA;"><i class="bi bi-book-half"></i></div>
+      <div class="stat-body">
+        <div class="stat-value">{{ topics_completed }}<span>/{{ total_topics }}</span></div>
+        <div class="stat-label">Topics Completed</div>
+        <div class="progress-bar-mini">
+          <div class="progress-fill" style="width:{{ topics_percent }}%"></div>
+        </div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="--c:#FF6B35;"><i class="bi bi-patch-question-fill"></i></div>
+      <div class="stat-body">
+        <div class="stat-value">{{ mcqs_correct }}<span>/{{ mcqs_attempted }}</span></div>
+        <div class="stat-label">MCQs Correct</div>
+        <div class="progress-bar-mini">
+          <div class="progress-fill" style="width:{{ mcq_accuracy }}%; --pf-color:#FF6B35;"></div>
+        </div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="--c:#BD34FE;"><i class="bi bi-terminal-fill"></i></div>
+      <div class="stat-body">
+        <div class="stat-value">{{ coding_solved }}</div>
+        <div class="stat-label">Coding Solved</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="--c:#FFD60A;"><i class="bi bi-percent"></i></div>
+      <div class="stat-body">
+        <div class="stat-value">{{ mcq_accuracy }}%</div>
+        <div class="stat-label">MCQ Accuracy</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Grid -->
+  <div class="dashboard-grid">
+
+    <!-- Subject Progress -->
+    <div class="dash-card dash-col-2">
+      <div class="dash-card-header">
+        <h5><i class="bi bi-bar-chart-fill"></i> Subject Progress</h5>
+        <a href="{% url 'analytics' %}" class="view-all">Full Analytics →</a>
+      </div>
+      <div class="subject-progress-list">
+        {% for s in subject_stats %}
+        <div class="subj-prog-item">
+          <div class="subj-prog-info">
+            <a href="{% url 'topic_list' s.subject.slug %}">{{ s.subject.name }}</a>
+            <span>{{ s.completed }}/{{ s.total }} topics</span>
+          </div>
+          <div class="prog-bar-wrap">
+            <div class="prog-bar" style="--w:{{ s.percent }}%; --c:{{ s.subject.color }};"></div>
+          </div>
+          <div class="prog-pct">{{ s.percent }}%</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Streak Calendar -->
+    <div class="dash-card">
+      <div class="dash-card-header">
+        <h5><i class="bi bi-fire text-danger"></i> Last 7 Days</h5>
+      </div>
+      <div class="streak-calendar">
+        {% for day in streak_days %}
+        <div class="streak-day {% if day.active %}active{% endif %}" title="{{ day.date }}">
+          <div class="streak-dot"></div>
+          <div class="streak-label">{{ day.date|date:"D" }}</div>
+        </div>
+        {% endfor %}
+      </div>
+      <p class="streak-msg">🔥 {{ profile.streak_days }}-day streak — keep it up!</p>
+    </div>
+
+    <!-- Recent MCQs -->
+    <div class="dash-card">
+      <div class="dash-card-header">
+        <h5><i class="bi bi-clock-history"></i> Recent MCQs</h5>
+      </div>
+      {% if recent_mcqs %}
+      <div class="activity-list">
+        {% for attempt in recent_mcqs %}
+        <div class="activity-item">
+          <span class="activity-icon {% if attempt.is_correct %}correct{% else %}wrong{% endif %}">
+            <i class="bi bi-{% if attempt.is_correct %}check-lg{% else %}x-lg{% endif %}"></i>
+          </span>
+          <div class="activity-text">
+            <div class="activity-title">{{ attempt.question.question_text|truncatechars:45 }}</div>
+            <div class="activity-meta">{{ attempt.question.topic.name }} · {{ attempt.attempted_at|timesince }} ago</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state-sm">
+        <i class="bi bi-patch-question"></i>
+        <p>No MCQs attempted yet. <a href="{% url 'subjects_list' %}">Start practicing!</a></p>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Badges -->
+    <div class="dash-card">
+      <div class="dash-card-header">
+        <h5><i class="bi bi-award-fill text-warning"></i> Badges</h5>
+      </div>
+      {% if badges %}
+      <div class="badges-grid">
+        {% for ub in badges %}
+        <div class="badge-chip" title="{{ ub.badge.description }}">
+          <span class="badge-icon">{{ ub.badge.icon }}</span>
+          <span class="badge-name">{{ ub.badge.name }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state-sm">
+        <i class="bi bi-award"></i>
+        <p>Complete topics to earn badges!</p>
+      </div>
+      {% endif %}
+    </div>
+
+  </div><!-- /dashboard-grid -->
+</div>
+{% endblock %}

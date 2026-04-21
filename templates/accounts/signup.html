@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block title %}Sign Up — CodeMaster Academy{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-left">
+      <div class="auth-brand">
+        <i class="bi bi-code-slash"></i>
+        <span>CodeMaster Academy</span>
+      </div>
+      <h2>Start Your Coding Journey</h2>
+      <p>Join thousands of learners mastering Python, DSA, SQL &amp; Django step by step.</p>
+      <ul class="auth-perks">
+        <li><i class="bi bi-check-circle-fill"></i> 100+ Structured Topics</li>
+        <li><i class="bi bi-check-circle-fill"></i> 500+ MCQs & Coding Challenges</li>
+        <li><i class="bi bi-check-circle-fill"></i> Progress tracking & Badges</li>
+        <li><i class="bi bi-check-circle-fill"></i> Completely Free</li>
+      </ul>
+    </div>
+    <div class="auth-right">
+      <h3>Create Account</h3>
+      <p class="auth-sub">Already have one? <a href="{% url 'login' %}">Log in</a></p>
+
+      <form method="post" class="auth-form" id="signupForm">
+        {% csrf_token %}
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>First Name</label>
+            {{ form.first_name }}
+            {% if form.first_name.errors %}<span class="field-error">{{ form.first_name.errors.0 }}</span>{% endif %}
+          </div>
+          <div class="form-group">
+            <label>Last Name</label>
+            {{ form.last_name }}
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Username</label>
+          {{ form.username }}
+          {% if form.username.errors %}<span class="field-error">{{ form.username.errors.0 }}</span>{% endif %}
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          {{ form.email }}
+          {% if form.email.errors %}<span class="field-error">{{ form.email.errors.0 }}</span>{% endif %}
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          {{ form.password1 }}
+          {% if form.password1.errors %}<span class="field-error">{{ form.password1.errors.0 }}</span>{% endif %}
+        </div>
+        <div class="form-group">
+          <label>Confirm Password</label>
+          {{ form.password2 }}
+          {% if form.password2.errors %}<span class="field-error">{{ form.password2.errors.0 }}</span>{% endif %}
+        </div>
+        <div class="form-check-agree">
+          <input type="checkbox" id="termsCheck" required class="form-check-input"/>
+          <label for="termsCheck">I agree to the <a href="#">Terms of Service</a></label>
+        </div>
+        <button type="submit" class="btn-auth-submit" id="signupBtn">
+          <i class="bi bi-person-plus-fill"></i> Create Account
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

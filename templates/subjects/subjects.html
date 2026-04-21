@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}Learning Tracks — CodeMaster Academy{% endblock %}
+{% block breadcrumb %}<a href="{% url 'subjects_list' %}">Subjects</a>{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Learning Tracks</h1>
+  <p>Choose a subject to begin your structured learning journey.</p>
+</div>
+
+<div class="subjects-grid">
+  {% for data in subject_data %}
+  {% with s=data.subject %}
+  <div class="subject-card" style="--subj-color:{{ s.color }};">
+    <div class="subject-card-top">
+      <div class="subject-icon-wrap">
+        {% if s.icon == 'python' %}<i class="bi bi-filetype-py"></i>
+        {% elif s.icon == 'dsa' %}<i class="bi bi-diagram-3-fill"></i>
+        {% elif s.icon == 'sql' %}<i class="bi bi-database-fill"></i>
+        {% elif s.icon == 'django' %}<i class="bi bi-bezier2"></i>
+        {% else %}<i class="bi bi-code-square"></i>{% endif %}
+      </div>
+      <div class="subject-card-label" style="background:{{ s.color }}20; color:{{ s.color }};">
+        {{ data.percent }}% done
+      </div>
+    </div>
+    <h3>{{ s.name }}</h3>
+    <p>{{ s.description }}</p>
+    <div class="subject-meta">
+      <span><i class="bi bi-collection"></i> {{ data.total_topics }} Topics</span>
+      <span><i class="bi bi-check-circle"></i> {{ data.completed_topics }} Completed</span>
+    </div>
+    <div class="subject-progress-bar">
+      <div style="width:{{ data.percent }}%; background:{{ s.color }};"></div>
+    </div>
+    <a href="{% url 'topic_list' s.slug %}" class="subject-cta">
+      {% if data.completed_topics == 0 %}Start Learning{% else %}Continue{% endif %}
+      <i class="bi bi-arrow-right-circle-fill"></i>
+    </a>
+  </div>
+  {% endwith %}
+  {% endfor %}
+</div>
+{% endblock %}

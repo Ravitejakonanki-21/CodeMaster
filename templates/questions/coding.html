@@ -1,0 +1,180 @@
+{% extends 'base.html' %}
+{% block title %}{{ question.title }} — Code Editor{% endblock %}
+{% block breadcrumb %}
+  <a href="{% url 'topic_list' subject.slug %}">{{ subject.name }}</a> /
+  <a href="{% url 'topic_detail' subject.slug topic.slug %}">{{ topic.name }}</a> /
+  <span>{{ question.title }}</span>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+  .coding-layout { display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; height:calc(100vh - 8rem); }
+  @media(max-width:900px){ .coding-layout{grid-template-columns:1fr; height:auto;} }
+  #monaco-editor { height:100%; min-height:400px; border-radius:12px; overflow:hidden; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="coding-page">
+  <div class="coding-header">
+    <div>
+      <h1>{{ question.title }}</h1>
+      <span class="diff-badge {{ question.difficulty }}">{{ question.get_difficulty_display }}</span>
+      <span class="topic-chip">{{ topic.name }}</span>
+    </div>
+    <div class="coding-actions">
+      <button class="btn-run" id="runBtn" onclick="submitCode('run')">
+        <i class="bi bi-play-fill"></i> Run
+      </button>
+      <button class="btn-submit" id="submitBtn" onclick="submitCode('submit')">
+        <i class="bi bi-send-fill"></i> Submit
+      </button>
+    </div>
+  </div>
+
+  <div class="coding-layout">
+    <!-- Problem Panel -->
+    <div class="problem-panel">
+      <div class="problem-section">
+        <h5><i class="bi bi-file-text"></i> Problem Statement</h5>
+        <p>{{ question.description }}</p>
+      </div>
+      {% if question.input_format %}
+      <div class="problem-section">
+        <h5>Input Format</h5>
+        <p>{{ question.input_format }}</p>
+      </div>
+      {% endif %}
+      {% if question.output_format %}
+      <div class="problem-section">
+        <h5>Output Format</h5>
+        <p>{{ question.output_format }}</p>
+      </div>
+      {% endif %}
+      {% if question.constraints %}
+      <div class="problem-section">
+        <h5>Constraints</h5>
+        <pre class="constraint-block">{{ question.constraints }}</pre>
+      </div>
+      {% endif %}
+
+      <!-- Sample Test Cases -->
+      {% if test_cases %}
+      <div class="problem-section">
+        <h5><i class="bi bi-table"></i> Sample Test Cases</h5>
+        {% for tc in test_cases %}
+        <div class="test-case-sample">
+          <div class="tc-col"><strong>Input:</strong><pre>{{ tc.input_data }}</pre></div>
+          <div class="tc-col"><strong>Expected:</strong><pre>{{ tc.expected_output }}</pre></div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {% if question.hints %}
+      <div class="problem-section">
+        <button class="btn-toggle-hint" onclick="toggleHints()">
+          <i class="bi bi-lightbulb-fill text-warning"></i> Show Hint
+        </button>
+        <div id="hintsBox" style="display:none;" class="hints-box">{{ question.hints }}</div>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Editor Panel -->
+    <div class="editor-panel">
+      <div class="editor-topbar">
+        <span><i class="bi bi-circle-fill text-success" style="font-size:0.5rem;"></i> Python 3</span>
+        <button onclick="resetCode()" class="btn-reset"><i class="bi bi-arrow-counterclockwise"></i> Reset</button>
+      </div>
+      <div id="monaco-editor"></div>
+      <div class="editor-results" id="resultsPanel" style="display:none;">
+        <div class="results-header">
+          <span id="resultStatus"></span>
+        </div>
+        <div id="resultsList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.45.0/min/vs/loader.min.js"></script>
+<script>
+const CSRF = '{{ csrf_token }}';
+const STARTER = {{ starter_code|default:question.starter_code|tojson }};
+const QUESTION_ID = {{ question.id }};
+let editor;
+
+require.config({ paths: { 'vs': 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.45.0/min/vs' }});
+require(['vs/editor/editor.main'], function() {
+  monaco.editor.defineTheme('codeMaster', {
+    base: 'vs-dark',
+    inherit: true,
+    rules: [],
+    colors: { 'editor.background': '#0D1117' }
+  });
+  editor = monaco.editor.create(document.getElementById('monaco-editor'), {
+    value: STARTER,
+    language: 'python',
+    theme: 'codeMaster',
+    fontSize: 14,
+    fontFamily: 'JetBrains Mono, monospace',
+    minimap: { enabled: false },
+    lineNumbers: 'on',
+    roundedSelection: true,
+    scrollBeyondLastLine: false,
+    automaticLayout: true,
+  });
+});
+
+async function submitCode(action) {
+  const code = editor.getValue();
+  const btn = action === 'run' ? document.getElementById('runBtn') : document.getElementById('submitBtn');
+  btn.disabled = true;
+  btn.innerHTML = `<i class="bi bi-hourglass-split"></i> ${action === 'run' ? 'Running...' : 'Submitting...'}`;
+
+  try {
+    const res = await fetch('/questions/coding/submit/', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json', 'X-CSRFToken': CSRF},
+      body: JSON.stringify({question_id: QUESTION_ID, code, action})
+    });
+    const data = await res.json();
+    showResults(data);
+    if (data.all_pass && action === 'submit') showToast('🎉 Accepted! +20 XP', 'success');
+  } catch(e) {
+    showToast('Network error. Please try again.', 'danger');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = action === 'run'
+      ? '<i class="bi bi-play-fill"></i> Run'
+      : '<i class="bi bi-send-fill"></i> Submit';
+  }
+}
+
+function showResults(data) {
+  const panel = document.getElementById('resultsPanel');
+  const status = document.getElementById('resultStatus');
+  const list   = document.getElementById('resultsList');
+  panel.style.display = 'block';
+  status.className = data.all_pass ? 'status-pass' : 'status-fail';
+  status.textContent = data.message;
+  list.innerHTML = data.results.map((r, i) => `
+    <div class="tc-result ${r.passed ? 'pass' : 'fail'}">
+      <span class="tc-badge">${r.hidden ? '🔒' : `TC ${i+1}`}</span>
+      ${!r.hidden ? `<div class="tc-io"><span>In: <code>${r.input}</code></span><span>Expected: <code>${r.expected}</code></span><span>Got: <code>${r.got}</code></span></div>` : '<span>Hidden test case</span>'}
+      <span class="tc-icon">${r.passed ? '✅' : '❌'}</span>
+    </div>
+  `).join('');
+}
+
+function resetCode() {
+  if (editor) editor.setValue(STARTER);
+}
+
+function toggleHints() {
+  const box = document.getElementById('hintsBox');
+  box.style.display = box.style.display === 'none' ? 'block' : 'none';
+}
+</script>
+{% endblock %}

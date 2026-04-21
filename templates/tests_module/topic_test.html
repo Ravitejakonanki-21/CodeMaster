@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}{{ test.title }} — Topic Test{% endblock %}
+{% block content %}
+<div class="test-page" id="testPage">
+  <div class="test-header">
+    <div>
+      <h1>{{ test.title }}</h1>
+      <p>{{ test.topic.name }} · {{ test.get_total_questions }} Questions · Pass: {{ test.pass_score_percent }}%</p>
+    </div>
+    <div class="test-timer" id="testTimer">{{ test.time_limit_minutes }}:00</div>
+  </div>
+
+  <form method="post" action="{% url 'submit_topic_test' test.id %}" id="testForm">
+    {% csrf_token %}
+    <div class="test-questions">
+      {% for mcq in mcqs %}
+      <div class="test-q-card" id="tq-{{ forloop.counter }}">
+        <div class="tq-num-badge">{{ forloop.counter }}/{{ mcqs|length }}</div>
+        <p class="tq-text">{{ mcq.question_text }}</p>
+        <div class="tq-opts">
+          {% for opt in mcq.options.all %}
+          <label class="tq-opt-label">
+            <input type="radio" name="q_{{ mcq.id }}" value="{{ opt.id }}" class="tq-radio"/>
+            <span class="tq-opt-text">{{ opt.option_text }}</span>
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="test-submit-row">
+      <button type="submit" class="btn-test-submit" onclick="return confirmSubmit()">
+        <i class="bi bi-send-fill"></i> Submit Test
+      </button>
+    </div>
+  </form>
+</div>
+
+<script>
+// Timer
+let totalSec = {{ time_limit }};
+const timerEl = document.getElementById('testTimer');
+const interval = setInterval(() => {
+  totalSec--;
+  if (totalSec <= 0) {
+    clearInterval(interval);
+    document.getElementById('testForm').submit();
+    return;
+  }
+  const m = Math.floor(totalSec / 60).toString().padStart(2,'0');
+  const s = (totalSec % 60).toString().padStart(2,'0');
+  timerEl.textContent = `${m}:${s}`;
+  if (totalSec < 60) timerEl.classList.add('timer-urgent');
+}, 1000);
+
+function confirmSubmit() {
+  return confirm('Submit the test? You cannot change answers after submitting.');
+}
+</script>
+{% endblock %}

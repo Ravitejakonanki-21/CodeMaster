@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}{{ subject.name }} Topics — CodeMaster Academy{% endblock %}
+{% block breadcrumb %}
+  <a href="{% url 'subjects_list' %}">Subjects</a> /
+  <span>{{ subject.name }}</span>
+{% endblock %}
+
+{% block content %}
+<div class="topic-list-page">
+  <div class="topic-list-header" style="--subj-color:{{ subject.color }};">
+    <div class="tlh-icon">
+      {% if subject.icon == 'python' %}<i class="bi bi-filetype-py"></i>
+      {% elif subject.icon == 'dsa' %}<i class="bi bi-diagram-3-fill"></i>
+      {% elif subject.icon == 'sql' %}<i class="bi bi-database-fill"></i>
+      {% elif subject.icon == 'django' %}<i class="bi bi-bezier2"></i>
+      {% else %}<i class="bi bi-code-square"></i>{% endif %}
+    </div>
+    <div class="tlh-info">
+      <h1>{{ subject.name }}</h1>
+      <p>{{ subject.description }}</p>
+      <div class="tlh-progress">
+        <div class="tlh-bar"><div style="width:{{ percent }}%; background:{{ subject.color }};"></div></div>
+        <span>{{ completed }}/{{ total }} topics completed</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="topic-list">
+    {% for data in topic_data %}
+    {% with t=data.topic p=data.progress %}
+    <div class="topic-row {% if p.is_completed %}completed{% elif data.is_locked %}locked{% endif %}" id="topic-{{ t.id }}">
+      <div class="topic-row-num">{{ forloop.counter }}</div>
+      <div class="topic-row-info">
+        <div class="topic-row-name">
+          {% if p.is_completed %}
+            <i class="bi bi-check-circle-fill text-success"></i>
+          {% elif data.is_locked %}
+            <i class="bi bi-lock-fill text-muted"></i>
+          {% else %}
+            <i class="bi bi-circle"></i>
+          {% endif %}
+          {{ t.name }}
+          {% if p.is_completed %}<span class="completed-badge">Completed</span>{% endif %}
+        </div>
+        <div class="topic-row-meta">
+          <span><i class="bi bi-clock"></i> ~{{ t.estimated_minutes }} min</span>
+          <span><i class="bi bi-patch-question"></i> {{ data.mcq_count }} MCQs</span>
+          <span><i class="bi bi-terminal"></i> {{ data.coding_count }} Problems</span>
+        </div>
+      </div>
+      <div class="topic-row-action">
+        {% if data.is_locked %}
+          <span class="locked-label"><i class="bi bi-lock-fill"></i> Complete prev. topic</span>
+        {% else %}
+          <a href="{% url 'topic_detail' subject.slug t.slug %}" class="btn-topic-go">
+            {% if p.is_completed %}Review{% elif p.theory_read %}Continue{% else %}Start{% endif %}
+            <i class="bi bi-chevron-right"></i>
+          </a>
+        {% endif %}
+      </div>
+    </div>
+    {% endwith %}
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Test Results — CodeMaster Academy{% endblock %}
+
+{% block content %}
+<div class="results-page">
+  <div class="results-hero {% if attempt.passed %}hero-pass{% else %}hero-fail{% endif %}">
+    <div class="rh-icon">{% if attempt.passed %}🎉{% else %}📚{% endif %}</div>
+    <h1>{% if attempt.passed %}Congratulations!{% else %}Keep Practicing!{% endif %}</h1>
+    <div class="rh-score">{{ attempt.score_percent }}%</div>
+    <p>{{ attempt.correct_answers }}/{{ attempt.total_questions }} correct · {{ attempt.test_type|title }} Test</p>
+    <span class="result-pill {% if attempt.passed %}pill-pass{% else %}pill-fail{% endif %}">
+      {% if attempt.passed %}PASSED{% else %}FAILED{% endif %}
+    </span>
+  </div>
+
+  <div class="results-breakdown">
+    <h3>Answer Review</h3>
+    {% for r in results %}
+    <div class="result-q-card {% if r.is_correct %}res-correct{% else %}res-wrong{% endif %}">
+      <div class="rq-header">
+        <span class="rq-icon">{% if r.is_correct %}✅{% else %}❌{% endif %}</span>
+        <span class="rq-text">{{ forloop.counter }}. {{ r.mcq.question_text }}</span>
+      </div>
+      <div class="rq-answer-row">
+        <div class="rq-your">
+          <strong>Your answer:</strong><br>
+          {% if r.selected %}{{ r.selected.option_text }}{% else %}<em>Not answered</em>{% endif %}
+        </div>
+        <div class="rq-correct">
+          <strong>Correct answer:</strong><br>
+          {% if r.correct %}{{ r.correct.option_text }}{% endif %}
+        </div>
+      </div>
+      {% if r.mcq.explanation %}
+      <div class="rq-exp"><i class="bi bi-lightbulb-fill text-warning"></i> {{ r.mcq.explanation }}</div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="results-actions">
+    <a href="{% url 'dashboard' %}" class="btn-back-dash"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
+    <a href="{% url 'subjects_list' %}" class="btn-back-dash outline"><i class="bi bi-book-fill"></i> All Subjects</a>
+  </div>
+</div>
+{% endblock %}

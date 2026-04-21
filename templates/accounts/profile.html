@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}My Profile — CodeMaster Academy{% endblock %}
+{% block breadcrumb %}<span>Account</span> <span>/</span> <span>Profile</span>{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row g-4">
+    
+    <!-- Profile Edit Section -->
+    <div class="col-lg-4">
+      <div class="card h-100 shadow-sm border-0 rounded-4">
+        <div class="card-body text-center p-4">
+          <div class="mb-3">
+            <div class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center" style="width: 100px; height: 100px; font-size: 40px; font-weight: 700;">
+              {{ user.username|first|upper }}
+            </div>
+          </div>
+          <h4 class="mb-1 fw-bold">{{ user.get_full_name|default:user.username }}</h4>
+          <p class="text-muted mb-3">@{{ user.username }}</p>
+          
+          <div class="d-flex justify-content-center gap-3 mb-4">
+            <div class="text-center">
+              <div class="fs-4 fw-bold text-warning"><i class="bi bi-lightning-fill"></i> {{ profile.xp_points }}</div>
+              <div class="small text-muted text-uppercase">Total XP</div>
+            </div>
+            <div class="text-center border-start ps-3">
+              <div class="fs-4 fw-bold text-danger"><i class="bi bi-fire"></i> {{ profile.streak_days }}</div>
+              <div class="small text-muted text-uppercase">Day Streak</div>
+            </div>
+          </div>
+
+          <hr class="mb-4">
+          <h6 class="text-start mb-3 fw-bold">Update Information</h6>
+          <form method="POST" enctype="multipart/form-data" class="text-start">
+            {% csrf_token %}
+            
+            <div class="mb-3">
+              <label class="form-label text-muted small">First Name</label>
+              <input type="text" name="first_name" class="form-control bg-light border-0" value="{{ user.first_name }}">
+            </div>
+            <div class="mb-3">
+              <label class="form-label text-muted small">Last Name</label>
+              <input type="text" name="last_name" class="form-control bg-light border-0" value="{{ user.last_name }}">
+            </div>
+            <div class="mb-3">
+              <label class="form-label text-muted small">Email Address</label>
+              <input type="email" name="email" class="form-control bg-light border-0" value="{{ user.email }}">
+            </div>
+            
+            {{ form.as_p }}
+            
+            <button type="submit" class="btn btn-primary w-100 rounded-pill py-2 mt-2 fw-bold shadow-sm">Save Changes</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats & Badges Section -->
+    <div class="col-lg-8">
+      
+      <!-- General Stats -->
+      <div class="row g-3 mb-4">
+        <div class="col-md-4">
+          <div class="card bg-primary bg-opacity-10 border-0 h-100 rounded-4">
+            <div class="card-body text-center p-4">
+              <div class="display-5 text-primary mb-2"><i class="bi bi-check-circle-fill"></i></div>
+              <h3 class="fw-bold mb-1">{{ total_mcqs }}</h3>
+              <p class="text-muted small mb-0 text-uppercase">MCQs Attempted</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card bg-success bg-opacity-10 border-0 h-100 rounded-4">
+            <div class="card-body text-center p-4">
+              <div class="display-5 text-success mb-2"><i class="bi bi-bullseye"></i></div>
+              <h3 class="fw-bold mb-1">{{ correct_mcqs }}</h3>
+              <p class="text-muted small mb-0 text-uppercase">MCQs Correct</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card bg-info bg-opacity-10 border-0 h-100 rounded-4">
+            <div class="card-body text-center p-4">
+              <div class="display-5 text-info mb-2"><i class="bi bi-code-square"></i></div>
+              <h3 class="fw-bold mb-1">{{ coding_solved }}</h3>
+              <p class="text-muted small mb-0 text-uppercase">Code Chal. Solved</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subject Progress -->
+      <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body p-4">
+          <h5 class="fw-bold mb-4"><i class="bi bi-bar-chart-steps text-primary"></i> Learning Progress</h5>
+          
+          {% for sp in subject_progress %}
+          <div class="mb-4">
+            <div class="d-flex justify-content-between mb-1">
+              <span class="fw-semibold">{{ sp.subject.name }}</span>
+              <span class="text-muted small">{{ sp.completed }} / {{ sp.total }} Topics ({{ sp.percent }}%)</span>
+            </div>
+            <div class="progress" style="height: 10px; border-radius: 10px;">
+              <div class="progress-bar progress-bar-striped progress-bar-animated {% cycle 'bg-primary' 'bg-success' 'bg-warning' 'bg-info' 'bg-danger' %}" role="progressbar" style="width: {{ sp.percent }}%" aria-valuenow="{{ sp.percent }}" aria-valuemin="0" aria-valuemax="100"></div>
+            </div>
+          </div>
+          {% empty %}
+          <div class="text-center py-4 bg-light rounded-3">
+            <p class="text-muted mb-0">You haven't started any subjects yet.</p>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Badges -->
+      <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body p-4">
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <h5 class="fw-bold mb-0"><i class="bi bi-award-fill text-warning"></i> My Badges</h5>
+            <span class="badge bg-light text-dark border">{{ badges|length }} Earned</span>
+          </div>
+          
+          <div class="row g-3">
+            {% for ub in badges %}
+            <div class="col-sm-6 col-md-4">
+              <div class="d-flex align-items-center p-3 bg-light rounded-3 border h-100">
+                <div class="fs-1 me-3">{{ ub.badge.icon }}</div>
+                <div>
+                  <div class="fw-bold fs-6">{{ ub.badge.name }}</div>
+                  <div class="text-muted small" style="line-height: 1.2;">{{ ub.badge.description }}</div>
+                </div>
+              </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+              <div class="text-center py-5 bg-light rounded-3">
+                <div class="display-3 text-muted mb-3"><i class="bi bi-trophy"></i></div>
+                <h5 class="text-muted">No badges yet</h5>
+                <p class="text-muted small">Keep practicing to earn your first badge!</p>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+      
+    </div>
+  </div>
+</div>
+{% endblock %}

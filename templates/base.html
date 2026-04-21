@@ -1,0 +1,183 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}CodeMaster Academy{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}Learn programming step by step — Python, DSA, SQL, Django with structured paths and practice.{% endblock %}"/>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet"/>
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="{% static 'css/style.css' %}"/>
+
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+{% if user.is_authenticated %}
+<!-- ========== SIDEBAR ========== -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-logo">
+      <i class="bi bi-code-slash"></i>
+    </div>
+    <div class="brand-text">
+      <span class="brand-name">CodeMaster</span>
+      <span class="brand-sub">Academy</span>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Main</div>
+    <a href="{% url 'dashboard' %}" class="nav-item {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+      <i class="bi bi-grid-1x2-fill"></i><span>Dashboard</span>
+    </a>
+    <a href="{% url 'subjects_list' %}" class="nav-item {% if 'subjects' in request.path %}active{% endif %}">
+      <i class="bi bi-book-fill"></i><span>Subjects</span>
+    </a>
+
+    <div class="nav-section-label">Practice</div>
+    <a href="{% url 'analytics' %}" class="nav-item {% if request.resolver_match.url_name == 'analytics' %}active{% endif %}">
+      <i class="bi bi-bar-chart-fill"></i><span>Analytics</span>
+    </a>
+    <a href="{% url 'leaderboard' %}" class="nav-item {% if request.resolver_match.url_name == 'leaderboard' %}active{% endif %}">
+      <i class="bi bi-trophy-fill"></i><span>Leaderboard</span>
+    </a>
+
+    <div class="nav-section-label">Account</div>
+    <a href="{% url 'profile' %}" class="nav-item {% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
+      <i class="bi bi-person-fill"></i><span>Profile</span>
+    </a>
+    <a href="{% url 'logout' %}" class="nav-item text-danger-soft">
+      <i class="bi bi-box-arrow-left"></i><span>Logout</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    {% if user.profile %}
+    <div class="sidebar-user">
+      <div class="user-avatar-sm">{{ user.username|first|upper }}</div>
+      <div class="user-info">
+        <div class="user-name">{{ user.get_full_name|default:user.username }}</div>
+        <div class="user-xp"><i class="bi bi-lightning-fill text-warning"></i> {{ user.profile.xp_points }} XP</div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</aside>
+
+<!-- ========== TOPBAR ========== -->
+<div class="main-wrapper">
+  <header class="topbar">
+    <button class="sidebar-toggle" id="sidebarToggle">
+      <i class="bi bi-list"></i>
+    </button>
+    <div class="topbar-breadcrumb">{% block breadcrumb %}{% endblock %}</div>
+    <div class="topbar-actions">
+      <button class="theme-toggle" id="themeToggle" title="Toggle theme">
+        <i class="bi bi-moon-fill" id="themeIcon"></i>
+      </button>
+      {% if user.profile %}
+      <a href="{% url 'profile' %}" class="topbar-avatar" title="{{ user.username }}">
+        {{ user.username|first|upper }}
+        <span class="streak-badge"><i class="bi bi-fire"></i> {{ user.profile.streak_days }}</span>
+      </a>
+      {% endif %}
+    </div>
+  </header>
+
+  <main class="main-content">
+    {% if messages %}
+    <div class="messages-container">
+      {% for message in messages %}
+      <div class="alert-toast alert-{{ message.tags }}" role="alert">
+        <i class="bi bi-{% if message.tags == 'success' %}check-circle-fill{% elif message.tags == 'error' or message.tags == 'danger' %}exclamation-triangle-fill{% else %}info-circle-fill{% endif %}"></i>
+        {{ message }}
+        <button class="toast-close" onclick="this.parentElement.remove()">×</button>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- BLOCK CONTENT MOVED OUTSIDE THE IF STATEMENT -->
+    
+{% else %}
+<!-- ========== PUBLIC NAVBAR ========== -->
+<nav class="public-nav" id="publicNav">
+  <div class="container-fluid px-4">
+    <div class="nav-inner">
+      <a href="{% url 'home' %}" class="nav-brand">
+        <i class="bi bi-code-slash"></i>
+        <span>CodeMaster<strong>Academy</strong></span>
+      </a>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#tracks">Tracks</a>
+        <a href="{% url 'login' %}" class="btn-nav-outline">Log In</a>
+        <a href="{% url 'signup' %}" class="btn-nav-filled">Get Started Free</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<main>
+  {% if messages %}
+  <div class="container mt-3">
+    {% for message in messages %}
+    <div class="alert-toast alert-{{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  
+{% endif %}
+
+  <!-- SINGLE CONTENT BLOCK -->
+  {% block content %}{% endblock %}
+
+{% if user.is_authenticated %}
+  </main>
+</div>
+{% else %}
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-content">
+      <div class="footer-brand">
+        <i class="bi bi-code-slash"></i>
+        <span>CodeMaster Academy</span>
+        <p>Structured learning paths from Basic to Advanced.</p>
+      </div>
+      <div class="footer-links">
+        <div>
+          <h6>Platform</h6>
+          <a href="{% url 'subjects_list' %}">Subjects</a>
+          <a href="{% url 'leaderboard' %}">Leaderboard</a>
+        </div>
+        <div>
+          <h6>Account</h6>
+          <a href="{% url 'signup' %}">Sign Up</a>
+          <a href="{% url 'login' %}">Log In</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 CodeMaster Academy. Built for learners. 💻</p>
+    </div>
+  </div>
+</footer>
+{% endif %}
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{% static 'js/main.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

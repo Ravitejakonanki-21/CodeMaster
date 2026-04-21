@@ -1,0 +1,210 @@
+{% extends 'base.html' %}
+{% block title %}{{ topic.name }} — {{ subject.name }} — CodeMaster Academy{% endblock %}
+{% block breadcrumb %}
+  <a href="{% url 'subjects_list' %}">Subjects</a> /
+  <a href="{% url 'topic_list' subject.slug %}">{{ subject.name }}</a> /
+  <span>{{ topic.name }}</span>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+  .tab-content-panel { display:none; }
+  .tab-content-panel.active { display:block; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="topic-detail-page">
+
+  <!-- Topic Header -->
+  <div class="topic-d-header">
+    <div class="tdh-left">
+      <h1>{{ topic.name }}</h1>
+      <p>{{ subject.name }} · ~{{ topic.estimated_minutes }} min read</p>
+    </div>
+    <div class="tdh-right">
+      {% if progress.is_completed %}
+        <span class="completed-pill"><i class="bi bi-check-circle-fill"></i> Completed</span>
+      {% else %}
+        <button class="btn-mark-complete" id="markCompleteBtn" data-topic-id="{{ topic.id }}">
+          <i class="bi bi-check2-circle"></i> Mark as Completed
+        </button>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="topic-tabs" id="topicTabs">
+    <button class="topic-tab active" data-tab="theory"><i class="bi bi-book"></i> Theory</button>
+    <button class="topic-tab" data-tab="syntax"><i class="bi bi-code-slash"></i> Syntax</button>
+    <button class="topic-tab" data-tab="basic"><i class="bi bi-1-circle-fill"></i> Basic</button>
+    <button class="topic-tab {% if not progress.basic_done %}tab-locked{% endif %}" data-tab="intermediate" {% if not progress.basic_done %}title="Complete Basic first"{% endif %}>
+      <i class="bi bi-2-circle-fill"></i> Intermediate {% if not progress.basic_done %}<i class="bi bi-lock-fill"></i>{% endif %}
+    </button>
+    <button class="topic-tab {% if not progress.intermediate_done %}tab-locked{% endif %}" data-tab="advanced" {% if not progress.intermediate_done %}title="Complete Intermediate first"{% endif %}>
+      <i class="bi bi-3-circle-fill"></i> Advanced {% if not progress.intermediate_done %}<i class="bi bi-lock-fill"></i>{% endif %}
+    </button>
+    <button class="topic-tab" data-tab="mcqs"><i class="bi bi-patch-question-fill"></i> MCQs</button>
+    <button class="topic-tab" data-tab="coding"><i class="bi bi-terminal-fill"></i> Coding</button>
+    <button class="topic-tab" data-tab="theory-qs"><i class="bi bi-card-text"></i> Theory Qs</button>
+  </div>
+
+  <!-- Theory -->
+  <div class="tab-content-panel active" id="panel-theory">
+    <div class="theory-content">
+      {% if content %}
+        <div class="theory-body">{{ content.theory_html|safe }}</div>
+        {% if content.key_points %}
+        <div class="key-points-box">
+          <h5><i class="bi bi-lightbulb-fill text-warning"></i> Key Points</h5>
+          <div>{{ content.key_points|linebreaksbr }}</div>
+        </div>
+        {% endif %}
+      {% else %}
+        <div class="empty-content"><i class="bi bi-file-earmark-text"></i><p>Theory content coming soon.</p></div>
+      {% endif %}
+      <form method="post" style="margin-top:1.5rem;">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="mark_theory_read"/>
+        <button type="submit" class="btn-read-done {% if progress.theory_read %}btn-done-state{% endif %}">
+          <i class="bi bi-bookmark-check-fill"></i>
+          {% if progress.theory_read %}Theory Read ✓{% else %}Mark Theory as Read{% endif %}
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Syntax -->
+  <div class="tab-content-panel" id="panel-syntax">
+    {% if content and content.syntax_examples %}
+    <pre class="code-block"><code>{{ content.syntax_examples }}</code></pre>
+    {% else %}
+    <div class="empty-content"><i class="bi bi-code"></i><p>Syntax examples coming soon.</p></div>
+    {% endif %}
+  </div>
+
+  <!-- Basic Questions -->
+  <div class="tab-content-panel" id="panel-basic">
+    <div class="questions-header">
+      <span class="diff-badge basic">Basic</span>
+      <span>{{ basic_mcqs.count }} MCQs + {{ basic_coding.count }} Coding</span>
+    </div>
+    {% include 'subjects/_mcq_list.html' with mcqs=basic_mcqs difficulty='basic' %}
+    {% include 'subjects/_coding_list.html' with coding_qs=basic_coding %}
+  </div>
+
+  <!-- Intermediate Questions -->
+  <div class="tab-content-panel" id="panel-intermediate">
+    {% if progress.basic_done %}
+    <div class="questions-header">
+      <span class="diff-badge intermediate">Intermediate</span>
+      <span>{{ intermediate_mcqs.count }} MCQs + {{ intermediate_coding.count }} Coding</span>
+    </div>
+    {% include 'subjects/_mcq_list.html' with mcqs=intermediate_mcqs difficulty='intermediate' %}
+    {% include 'subjects/_coding_list.html' with coding_qs=intermediate_coding %}
+    {% else %}
+    <div class="locked-panel"><i class="bi bi-lock-fill"></i><h4>Complete Basic questions first</h4><p>Solve the Basic level questions to unlock Intermediate.</p></div>
+    {% endif %}
+  </div>
+
+  <!-- Advanced Questions -->
+  <div class="tab-content-panel" id="panel-advanced">
+    {% if progress.intermediate_done %}
+    <div class="questions-header">
+      <span class="diff-badge advanced">Advanced</span>
+      <span>{{ advanced_mcqs.count }} MCQs + {{ advanced_coding.count }} Coding</span>
+    </div>
+    {% include 'subjects/_mcq_list.html' with mcqs=advanced_mcqs difficulty='advanced' %}
+    {% include 'subjects/_coding_list.html' with coding_qs=advanced_coding %}
+    {% else %}
+    <div class="locked-panel"><i class="bi bi-lock-fill"></i><h4>Complete Intermediate questions first</h4></div>
+    {% endif %}
+  </div>
+
+  <!-- MCQs Full -->
+  <div class="tab-content-panel" id="panel-mcqs">
+    <a href="{% url 'mcq_practice' topic.slug %}" class="btn-go-practice">
+      <i class="bi bi-play-fill"></i> Open Full MCQ Practice Mode
+    </a>
+    {% include 'subjects/_mcq_list.html' with mcqs=basic_mcqs difficulty='basic' %}
+  </div>
+
+  <!-- Coding Full -->
+  <div class="tab-content-panel" id="panel-coding">
+    {% include 'subjects/_coding_list.html' with coding_qs=basic_coding %}
+    {% include 'subjects/_coding_list.html' with coding_qs=intermediate_coding %}
+    {% include 'subjects/_coding_list.html' with coding_qs=advanced_coding %}
+  </div>
+
+  <!-- Theory Questions -->
+  <div class="tab-content-panel" id="panel-theory-qs">
+    {% for q in theory_qs %}
+    <div class="theory-q-card">
+      <div class="tq-header">
+        <span class="diff-badge {{ q.difficulty }}">{{ q.get_difficulty_display }}</span>
+        <span class="tq-marks">{{ q.marks }} marks</span>
+      </div>
+      <p class="tq-question">{{ forloop.counter }}. {{ q.question_text }}</p>
+      <div class="tq-answer-toggle" data-id="{{ q.id }}">
+        <button class="btn-toggle-ans" onclick="toggleAnswer('tqa-{{ q.id }}')">
+          <i class="bi bi-eye"></i> Show Answer
+        </button>
+        <div class="tq-answer" id="tqa-{{ q.id }}" style="display:none;">
+          {{ q.answer_text }}
+        </div>
+      </div>
+    </div>
+    {% empty %}
+    <div class="empty-content"><p>No theory questions added yet.</p></div>
+    {% endfor %}
+  </div>
+
+</div><!-- /topic-detail-page -->
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Tab switching
+document.querySelectorAll('.topic-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    if (btn.classList.contains('tab-locked')) {
+      const msg = btn.getAttribute('title') || 'Complete previous level first!';
+      showToast(msg, 'warning');
+      return;
+    }
+    document.querySelectorAll('.topic-tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+// Mark complete
+const markBtn = document.getElementById('markCompleteBtn');
+if (markBtn) {
+  markBtn.addEventListener('click', async () => {
+    const topicId = markBtn.dataset.topicId;
+    const res = await fetch(`/mark-complete/${topicId}/`, {
+      method:'GET', headers:{'X-Requested-With':'XMLHttpRequest'}
+    });
+    const data = await res.json();
+    if (data.status === 'ok') {
+      markBtn.outerHTML = '<span class="completed-pill"><i class="bi bi-check-circle-fill"></i> Completed</span>';
+      showToast('🎉 Topic marked as completed! +50 XP', 'success');
+    }
+  });
+}
+
+function toggleAnswer(id) {
+  const el = document.getElementById(id);
+  const btn = el.previousElementSibling;
+  if (el.style.display === 'none') {
+    el.style.display = 'block';
+    btn.innerHTML = '<i class="bi bi-eye-slash"></i> Hide Answer';
+  } else {
+    el.style.display = 'none';
+    btn.innerHTML = '<i class="bi bi-eye"></i> Show Answer';
+  }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Leaderboard — CodeMaster Academy{% endblock %}
+{% block breadcrumb %}<span>Leaderboard</span>{% endblock %}
+
+{% block content %}
+<div class="leaderboard-page">
+  <div class="page-header">
+    <h1><i class="bi bi-trophy-fill text-warning"></i> Leaderboard</h1>
+    <p>Top learners by XP — compete, learn, and climb the ranks!</p>
+  </div>
+
+  {% if my_rank %}<div class="my-rank-banner">Your rank: <strong>#{{ my_rank }}</strong></div>{% endif %}
+
+  <div class="lb-table-wrap">
+    <table class="lb-table">
+      <thead>
+        <tr><th>#</th><th>Student</th><th>Rank</th><th>XP</th><th>Streak</th></tr>
+      </thead>
+      <tbody>
+        {% for profile in profiles %}
+        <tr class="{% if profile.user == request.user %}lb-me{% endif %} {% if forloop.counter <= 3 %}lb-top{% endif %}">
+          <td class="lb-rank-num">
+            {% if forloop.counter == 1 %}🥇
+            {% elif forloop.counter == 2 %}🥈
+            {% elif forloop.counter == 3 %}🥉
+            {% else %}{{ forloop.counter }}{% endif %}
+          </td>
+          <td class="lb-user">
+            <div class="lb-avatar">{{ profile.user.username|first|upper }}</div>
+            <div>
+              <div class="lb-username">{{ profile.user.get_full_name|default:profile.user.username }}</div>
+              <div class="lb-uname">@{{ profile.user.username }}</div>
+            </div>
+          </td>
+          <td><span class="rank-chip">{{ profile.get_rank }}</span></td>
+          <td class="lb-xp"><i class="bi bi-lightning-fill text-warning"></i> {{ profile.xp_points }}</td>
+          <td><i class="bi bi-fire text-danger"></i> {{ profile.streak_days }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center">No students yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% block title %}MCQ Practice — {{ topic.name }} — CodeMaster Academy{% endblock %}
+{% block breadcrumb %}
+  <a href="{% url 'topic_list' subject.slug %}">{{ subject.name }}</a> /
+  <a href="{% url 'topic_detail' subject.slug topic.slug %}">{{ topic.name }}</a> /
+  <span>MCQ Practice</span>
+{% endblock %}
+
+{% block content %}
+<div class="mcq-page">
+  <div class="mcq-header">
+    <div>
+      <h1><i class="bi bi-patch-question-fill"></i> MCQ Practice</h1>
+      <p>{{ topic.name }} · Difficulty: <span class="diff-badge {{ difficulty }}">{{ difficulty|title }}</span></p>
+    </div>
+    <div class="diff-switcher">
+      <a href="?difficulty=basic"        class="diff-btn {% if difficulty == 'basic' %}active{% endif %}">Basic</a>
+      <a href="?difficulty=intermediate" class="diff-btn {% if difficulty == 'intermediate' %}active{% endif %}">Intermediate</a>
+      <a href="?difficulty=advanced"     class="diff-btn {% if difficulty == 'advanced' %}active{% endif %}">Advanced</a>
+    </div>
+  </div>
+
+  <div class="mcq-stats-bar">
+    <span><i class="bi bi-question-circle"></i> {{ mcqs|length }} Questions</span>
+    <span id="mcqScore"><i class="bi bi-check-circle"></i> Score: <strong id="scoreNum">0</strong>/{{ mcqs|length }}</span>
+  </div>
+
+  <div class="mcq-list" id="mcqList">
+    {% for mcq in mcqs %}
+    <div class="mcq-card" id="mcq-{{ mcq.id }}">
+      <div class="mcq-q-num">Q{{ forloop.counter }}</div>
+      <p class="mcq-q-text">{{ mcq.question_text }}</p>
+      <div class="mcq-options">
+        {% for opt in mcq.options.all %}
+        <button class="mcq-option {% if opt.id in solved_ids %}solved{% endif %}"
+                data-qid="{{ mcq.id }}" data-oid="{{ opt.id }}"
+                onclick="handleMCQ({{ mcq.id }}, {{ opt.id }}, this, {{ opt.is_correct|lower }})">
+          <span class="opt-pill">{{ forloop.counter }}</span>
+          {{ opt.option_text }}
+        </button>
+        {% endfor %}
+      </div>
+      <div class="mcq-exp-box" id="exp-{{ mcq.id }}" style="display:none;">
+        <i class="bi bi-lightbulb-fill text-warning"></i>
+        <span id="exp-text-{{ mcq.id }}"></span>
+      </div>
+    </div>
+    {% empty %}
+    <div class="empty-content">
+      <i class="bi bi-inbox"></i>
+      <p>No {{ difficulty }} MCQs available for this topic yet. Check back soon!</p>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<script>
+const CSRF = '{{ csrf_token }}';
+let score = 0;
+const answered = new Set();
+
+async function handleMCQ(qid, oid, btn, isCorrect) {
+  if (answered.has(qid)) return;
+  answered.add(qid);
+
+  const card = document.getElementById('mcq-' + qid);
+  card.querySelectorAll('.mcq-option').forEach(b => b.disabled = true);
+
+  try {
+    const res = await fetch('/questions/mcq/submit/', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json','X-CSRFToken': CSRF},
+      body: JSON.stringify({question_id: qid, option_id: oid})
+    });
+    const data = await res.json();
+
+    if (data.correct) {
+      btn.classList.add('correct');
+      score++;
+      document.getElementById('scoreNum').textContent = score;
+      showToast('✅ Correct! +5 XP', 'success');
+    } else {
+      btn.classList.add('wrong');
+      // Highlight correct
+      if (data.correct_option_id) {
+        card.querySelectorAll('.mcq-option').forEach(b => {
+          if (parseInt(b.dataset.oid) === data.correct_option_id) b.classList.add('correct');
+        });
+      }
+      showToast('❌ Incorrect', 'danger');
+    }
+
+    if (data.explanation) {
+      const expBox = document.getElementById('exp-' + qid);
+      document.getElementById('exp-text-' + qid).textContent = data.explanation;
+      expBox.style.display = 'flex';
+    }
+  } catch(e) {
+    console.error(e);
+  }
+}
+</script>
+{% endblock %}

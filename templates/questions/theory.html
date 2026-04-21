@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Theory Questions — {{ topic.name }}{% endblock %}
+{% block breadcrumb %}
+  <a href="{% url 'subjects_list' %}">Subjects</a> <span>/</span> 
+  <a href="{% url 'topic_list' subject.slug %}">{{ subject.name }}</a> <span>/</span> 
+  <a href="{% url 'topic_detail' topic.slug %}">{{ topic.name }}</a> <span>/</span> 
+  <span>Theory</span>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="mb-4">
+    <h2 class="fw-bold"><i class="bi bi-journal-text text-primary"></i> Theory: {{ topic.name }}</h2>
+    <p class="text-muted">Read and understand the concepts before jumping into coding.</p>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      {% for question in theory_qs %}
+      <div class="card mb-4 border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="card-header bg-light border-0 py-3 d-flex justify-content-between align-items-center">
+          <h5 class="mb-0 fw-bold">Q{{ forloop.counter }}: {{ question.question_text }}</h5>
+          <span class="badge bg-secondary rounded-pill">{{ question.marks }} Marks</span>
+        </div>
+        <div class="card-body p-4 bg-white">
+          <!-- Theory content -->
+          <div class="theory-content formatted-text">
+            {{ question.answer_text|linebreaks }}
+          </div>
+        </div>
+      </div>
+      {% empty %}
+      <div class="alert alert-info border-0 shadow-sm rounded-4 p-4 text-center">
+        <i class="bi bi-info-circle display-4 mb-3 d-block"></i>
+        <h5>No theory questions found for this topic.</h5>
+        <p class="mb-0">Please check back later.</p>
+      </div>
+      {% endfor %}
+
+      <div class="d-flex justify-content-between mt-4">
+        <a href="{% url 'topic_detail' topic.slug %}" class="btn btn-light border px-4 py-2 rounded-pill fw-bold">
+          <i class="bi bi-arrow-left"></i> Back to Topic
+        </a>
+        <a href="{% url 'mcq_practice' topic.slug %}" class="btn btn-primary px-4 py-2 rounded-pill fw-bold shadow-sm">
+          Next: Practice MCQs <i class="bi bi-arrow-right"></i>
+        </a>
+      </div>
+    </div>
+    
+    <div class="col-lg-4">
+      <div class="card border-0 shadow-sm rounded-4 sticky-top" style="top: 100px;">
+        <div class="card-body p-4">
+          <h5 class="fw-bold mb-3"><i class="bi bi-bookmark-star-fill text-warning"></i> Study Tips</h5>
+          <ul class="list-unstyled mb-0">
+            <li class="mb-3 d-flex">
+              <i class="bi bi-check-circle-fill text-success me-2 mt-1"></i>
+              <span><strong>Read carefully:</strong> Understand the core concepts before practicing.</span>
+            </li>
+            <li class="mb-3 d-flex">
+              <i class="bi bi-check-circle-fill text-success me-2 mt-1"></i>
+              <span><strong>Take notes:</strong> Jot down important points for quick revision.</span>
+            </li>
+            <li class="d-flex">
+              <i class="bi bi-check-circle-fill text-success me-2 mt-1"></i>
+              <span><strong>Practice:</strong> Apply what you learn in the MCQ and coding sections.</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.formatted-text {
+  font-size: 1.05rem;
+  line-height: 1.7;
+  color: #4a5568;
+}
+</style>
+{% endblock %}

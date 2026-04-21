@@ -1,0 +1,16 @@
+{% for mcq in mcqs %}
+<div class="mcq-inline-card" id="mcq-{{ mcq.id }}">
+  <p class="mcq-question-text">{{ forloop.counter }}. {{ mcq.question_text }}</p>
+  <div class="mcq-options-grid">
+    {% for opt in mcq.options.all %}
+    <button class="mcq-opt-btn" data-qid="{{ mcq.id }}" data-oid="{{ opt.id }}" onclick="submitInlineMCQ({{ mcq.id }}, {{ opt.id }}, this)">
+      <span class="opt-letter">{{ forloop.counter|add:64|chr }}</span>
+      {{ opt.option_text }}
+    </button>
+    {% endfor %}
+  </div>
+  <div class="mcq-explanation" id="exp-{{ mcq.id }}" style="display:none;"></div>
+</div>
+{% empty %}
+<div class="empty-content"><p>No {{ difficulty }} questions yet.</p></div>
+{% endfor %}
